@@ -50,6 +50,7 @@
                     <tr class="text-xs text-gray-500 uppercase tracking-wide">
                         <th class="px-4 py-3 text-left">#</th>
                         <th class="px-4 py-3 text-left">Cliente</th>
+                        <th class="px-4 py-3 text-left">NIT</th>
                         <th class="px-4 py-3 text-left">Hora</th>
                         <th class="px-4 py-3 text-center">Ítems</th>
                         <th class="px-4 py-3 text-right">Total</th>
@@ -65,6 +66,10 @@
                         <td class="px-4 py-3 font-medium text-gray-700">
                             {{ $order->customer_name ?? 'Cliente' }}
                         </td>
+                        <td class="px-4 py-3 text-gray-500">
+                            {{ $order->nit ?? '—' }}
+                        </td>
+
                         <td class="px-4 py-3 text-gray-500">
                             {{ $order->created_at->format('H:i') }}
                         </td>

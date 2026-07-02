@@ -10,6 +10,7 @@ class Product extends Model
         'name',
         'category_id',
         'price',
+        'stock',
         'image',
         'available',
     ];

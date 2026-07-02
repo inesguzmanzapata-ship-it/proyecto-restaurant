@@ -28,6 +28,7 @@ class ProductController extends Controller
             'name'        => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
             'image'       => 'nullable|image|max:2048',
         ]);
 
@@ -40,6 +41,7 @@ class ProductController extends Controller
             'name'        => $request->name,
             'category_id' => $request->category_id,
             'price'       => $request->price,
+            'stock'       => $request->stock,
             'image'       => $imagePath,
             'available'   => $request->has('available') ? 1 : 0,
         ]);
@@ -60,6 +62,7 @@ class ProductController extends Controller
             'name'        => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
             'image'       => 'nullable|image|max:2048',
         ]);
 
@@ -73,11 +76,12 @@ class ProductController extends Controller
         $product->name        = $request->name;
         $product->category_id = $request->category_id;
         $product->price       = $request->price;
+        $product->stock       = $request->stock;
         $product->available   = $request->has('available') ? 1 : 0;
         $product->save();
 
         return redirect()->route('admin.products.index')
-                         ->with('success', 'Producto actualizado correctamente.');
+                        ->with('success', 'Producto actualizado correctamente.');
     }
 
     public function destroy(Product $product)

@@ -70,6 +70,19 @@
                     <p class="text-xs mt-1" style="color:#c0392b;">{{ $message }}</p>
                 @enderror
             </div>
+            {{-- Stock --}}
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1.5" style="color:#1a0a00;">
+                    Stock disponible
+                </label>
+                <input type="number" name="stock" value="{{ old('stock', $product->stock) }}" required
+                    step="1" min="0"
+                    class="w-full px-4 py-2.5 rounded-lg text-sm outline-none"
+                    style="border:1px solid #e8e0d0; background:#fafafa;">
+                @error('stock')
+                    <p class="text-xs mt-1" style="color:#c0392b;">{{ $message }}</p>
+                @enderror
+            </div>
 
             {{-- Foto actual --}}
             @if($product->image)

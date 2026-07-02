@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Cajero\OrderController;
+use App\Http\Controllers\Cajero\ClienteController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -43,6 +44,10 @@ Route::middleware(['auth', 'role:cajero'])->prefix('cajero')->name('cajero.')->g
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}/recibo', [OrderController::class, 'recibo'])->name('orders.recibo');
     Route::get('/historial', [OrderController::class, 'historial'])->name('orders.index');
+
+    // NUEVO ↓↓↓
+    Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
+    Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
 });
 
 require __DIR__.'/auth.php';

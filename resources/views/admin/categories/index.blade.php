@@ -30,8 +30,10 @@
                 <td class="px-6 py-4 font-medium" style="color:#1a0a00;">{{ $category->name }}</td>
                 <td class="px-6 py-4" style="color:#555;">{{ $category->products_count }}</td>
                 <td class="px-6 py-4">
+                <div class="flex gap-2">
+                    
                     <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                          onsubmit="return confirm('¿Eliminar esta categoría?')">
+                        onsubmit="return confirm('¿Eliminar esta categoría?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
@@ -40,7 +42,13 @@
                             Eliminar
                         </button>
                     </form>
-                </td>
+                    <a href="{{ route('admin.categories.edit', $category) }}"
+                    class="text-xs font-semibold px-3 py-1 rounded-lg"
+                    style="background:#eaf3fb; color:#2980b9; border:1px solid #2980b9;">
+                        Editar
+                    </a>
+                </div>
+            </td>
             </tr>
             @empty
             <tr>

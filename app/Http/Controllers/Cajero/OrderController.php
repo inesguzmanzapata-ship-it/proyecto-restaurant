@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -42,6 +43,7 @@ class OrderController extends Controller
             'items'         => $request->items,
             'customer_name' => $request->customer_name ?? 'Cliente',
             'nit'           => $request->nit ?? '',
+            'cliente_id'    => $request->cliente_id ?? '',
         ]);
     }
 
@@ -56,26 +58,53 @@ class OrderController extends Controller
         $items    = json_decode($request->items, true);
         $payments = json_decode($request->payments, true);
 
-        $order = Order::create([
-            'user_id'       => auth()->id(),
-            'customer_name' => $request->customer_name ?? 'Cliente',
-            'total'         => $request->total,
-            'status'        => 'cobrado',
-            'payments'      => $payments,
-        ]);
+        try {
+            $order = DB::transaction(function () use ($request, $items, $payments) {
 
-        session(['nit_cliente' => $request->nit]);
+                // 1. Verificar y bloquear el stock de cada producto antes de vender
+                foreach ($items as $productId => $item) {
+                    $product = Product::where('id', $productId)->lockForUpdate()->first();
 
-        foreach ($items as $productId => $item) {
-            $order->items()->create([
-                'product_id' => $productId,
-                'quantity'   => $item['cantidad'],
-                'price'      => $item['precio'],
-            ]);
+                    if (!$product) {
+                        throw new \Exception("Un producto del pedido ya no existe.");
+                    }
+
+                    if ($product->stock < $item['cantidad']) {
+                        throw new \Exception("Stock insuficiente para \"{$product->name}\". Disponible: {$product->stock}.");
+                    }
+                }
+
+                // 2. Crear la venta
+                $order = Order::create([
+                    'user_id'       => auth()->id(),
+                    'customer_name' => $request->customer_name ?? 'Cliente',
+                    'nit'           => $request->nit ?: null,
+                    'cliente_id'    => $request->cliente_id ?: null,
+                    'total'         => $request->total,
+                    'status'        => 'cobrado',
+                    'payments'      => $payments,
+                ]);
+
+                // 3. Crear los items y descontar el stock
+                foreach ($items as $productId => $item) {
+                    $order->items()->create([
+                        'product_id' => $productId,
+                        'quantity'   => $item['cantidad'],
+                        'price'      => $item['precio'],
+                    ]);
+
+                    Product::where('id', $productId)->decrement('stock', $item['cantidad']);
+                }
+
+                return $order;
+            });
+        } catch (\Exception $e) {
+            return redirect()->route('cajero.orders.create')
+                            ->with('error', $e->getMessage());
         }
 
         return redirect()->route('cajero.orders.recibo', $order->id)
-                         ->with('success', 'Venta registrada correctamente.');
+                        ->with('success', 'Venta registrada correctamente.');
     }
 
     public function recibo(Order $order)

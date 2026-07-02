@@ -22,6 +22,7 @@
                 <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Nombre</th>
                 <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Categoría</th>
                 <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Precio</th>
+                <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Stock</th>  
                 <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Disponible</th>
                 <th class="text-left px-6 py-3 font-semibold" style="color:#1a0a00;">Acciones</th>
             </tr>
@@ -48,6 +49,17 @@
                 <td class="px-6 py-4 font-medium" style="color:#1a0a00; vertical-align: middle;">{{ $product->name }}</td>
                 <td class="px-6 py-4" style="color:#555; vertical-align: middle;">{{ $product->category->name ?? '—' }}</td>
                 <td class="px-6 py-4 font-semibold" style="color:#1a0a00; vertical-align: middle;">Bs. {{ number_format($product->price, 2) }}</td>
+                <td class="px-6 py-4" style="vertical-align: middle;">
+                    <span class="font-semibold"
+                        style="{{ $product->stock <= 0 ? 'color:#c0392b;' : ($product->stock < 5 ? 'color:#e8a020;' : 'color:#1a0a00;') }}">
+                        {{ $product->stock }}
+                    </span>
+                    @if($product->stock <= 0)
+                        <span class="text-xs px-2 py-0.5 rounded-full ml-1" style="background:#fde8e8; color:#c0392b;">Agotado</span>
+                    @elseif($product->stock < 5)
+                        <span class="text-xs px-2 py-0.5 rounded-full ml-1" style="background:#fff3e0; color:#e8a020;">Bajo</span>
+                    @endif
+                </td> 
                 
                 <td class="px-6 py-4" style="vertical-align: middle;">
                     <span class="px-3 py-1 rounded-full text-xs font-semibold inline-block"

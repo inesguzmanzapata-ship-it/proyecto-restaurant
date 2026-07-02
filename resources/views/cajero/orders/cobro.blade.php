@@ -117,6 +117,7 @@
             @csrf
             <input type="hidden" name="customer_name" value="{{ $customer_name }}">
             <input type="hidden" name="nit" value="{{ $nit ?? '' }}">
+            <input type="hidden" name="cliente_id" value="{{ $cliente_id ?? '' }}">
             <input type="hidden" name="items" value="{{ $items }}">
             <input type="hidden" name="total" value="{{ $total }}">
             <input type="hidden" name="payments" id="form-payments">
